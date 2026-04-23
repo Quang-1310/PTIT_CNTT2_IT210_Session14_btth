@@ -1,0 +1,39 @@
+package ra.edu.ptit_cntt2_it210_session14_btth.config;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
+import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
+
+import javax.sql.DataSource;
+import java.util.Properties;
+
+@Configuration
+public class HibernateConfig {
+    @Autowired
+    private Environment env;
+
+    @Bean
+    public LocalSessionFactoryBean factoryBean(DataSource dataSource){
+        LocalSessionFactoryBean bean = new LocalSessionFactoryBean();
+        bean.setDataSource(dataSource);
+        bean.setPackagesToScan("ra.edu.ptit_cntt2_it210_session14_btth.model.entity");
+
+        Properties prop = new Properties();
+        prop.setProperty("hibernate.show_sql",env.getProperty("hibernate.show-sql"));
+        prop.setProperty("hibernate.hbm2ddl.auto",env.getProperty("hibernate.ddl-auto"));
+        prop.setProperty("hibernate.dialect",env.getProperty("hibernate.dialect"));
+        prop.setProperty("hibernate.format_sql",env.getProperty("hibernate.format-sql"));
+        bean.setHibernateProperties(prop);
+        return bean;
+    }
+
+    @Bean
+    public HibernateTransactionManager transactionManager(LocalSessionFactoryBean localSessionFactoryBean){
+        HibernateTransactionManager manager = new HibernateTransactionManager();
+        manager.setSessionFactory(localSessionFactoryBean.getObject());
+        return manager;
+    }
+}
